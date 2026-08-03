@@ -4,13 +4,16 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserService } from './user.service';
+import { RoleGuard } from 'src/guards/role.guard';
 
 @Controller('user')
 export class UserController {
@@ -21,10 +24,10 @@ export class UserController {
   getUsers(@Query('name') name: string): unknown {
     return this.userService.findAllUsers(name);
   }
-
+  // ParseIntPipe -> GET /user/abc -> 4400 Bad Request
   @Get(':id')
-  getUserById(@Param('id') id: string): unknown {
-    return this.userService.findUserById(Number(id));
+  getUserById(@Param('id', ParseIntPipe) id: number): unknown {
+    return this.userService.findUserById(id);
   }
 
   @Post()
@@ -38,6 +41,7 @@ export class UserController {
   }
 
   @Delete(':id')
+  @UseGuards(RoleGuard)
   deleteUser(@Param('id') id: string) {
     return this.userService.deleteUser(Number(id));
   }
